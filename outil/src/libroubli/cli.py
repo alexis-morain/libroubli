@@ -16,8 +16,8 @@ from libroubli.envoi import (MessagerieIndisponible, MessagerieSysteme,
                              Ouverture, PressePapiersIndisponible, traiter_lot)
 from libroubli.lettres import Lettre, regrouper, rediger
 from libroubli.migration import migrer
-from libroubli.profil import (Profil, ProfilInvalide, charger_profil, preparer_dossier,
-                             sauver_profil)
+from libroubli.profil import (PAYS_PRIS_EN_CHARGE, Profil, ProfilInvalide, charger_profil,
+                             preparer_dossier, sauver_profil)
 from libroubli.registre import charger_registre
 from libroubli.stockage import STATUTS, Stockage
 
@@ -170,13 +170,30 @@ def _cmd_init(args, donnees: Path) -> int:
     registre = _registre(args)
     prenom = input("Prénom : ").strip()
     nom = input("Nom : ").strip()
-    emails = [e.strip() for e in input("Adresses email (séparées par des virgules) : ").split(",")
-              if e.strip()]
-    contact = ""
-    if emails:
-        contact = input(f"Adresse de contact [{emails[0]}] : ").strip() or emails[0]
-    pays = input("Pays de résidence (code ISO, ex. FR) : ").strip().upper()
-    etat = input("État (2 lettres) : ").strip().upper() if pays == "US" else None
+    emails: list[str] = []
+    while not emails:
+        emails = [e.strip() for e in
+                  input("Adresses email (séparées par des virgules) : ").split(",")
+                  if e.strip()]
+        if not emails:
+            _erreur("Indiquez au moins une adresse email.")
+    while True:
+        contact = input(f"Email d'envoi et de réponse [{emails[0]}] : ").strip() or emails[0]
+        if contact in emails:
+            break
+        _erreur("Choisissez une des adresses email saisies plus haut.")
+    while True:
+        pays = input("Pays de résidence (code ISO, ex. FR) : ").strip().upper()
+        if pays in PAYS_PRIS_EN_CHARGE:
+            break
+        _erreur("Code pays à 2 lettres attendu, parmi les pays pris en charge "
+                "(UE, EEE, GB, CH, US).")
+    etat = None
+    while pays == "US":
+        etat = input("État (2 lettres) : ").strip().upper()
+        if len(etat) == 2 and etat.isalpha():
+            break
+        _erreur("Code d'État à 2 lettres attendu, ex. CA.")
     nb = Counter(c.categorie for c in registre.courtiers.values())
     consentement = [
         cat for cat in sorted(nb)

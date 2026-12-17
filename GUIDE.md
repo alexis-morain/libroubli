@@ -72,9 +72,11 @@ Libroubli vous pose sept questions.
 |---|---|
 | `Prénom :` et `Nom :` | Votre état civil, tel qu'un courtier peut l'avoir enregistré. |
 | `Adresses email (séparées par des virgules) :` | **Toutes** vos adresses, y compris les anciennes et celles du travail. Le courtier retrouve vos fiches grâce à elles. |
-| `Adresse de contact [...] :` | L'adresse depuis laquelle vous enverrez les lettres et où le courtier répondra. Appuyez sur Entrée pour garder la première adresse. Elle doit figurer dans la liste précédente. |
+| `Email d'envoi et de réponse [...] :` | L'adresse email depuis laquelle vous enverrez les lettres et où le courtier répondra, pas votre adresse postale. Appuyez sur Entrée pour garder la première adresse. Elle doit figurer dans la liste précédente. |
 | `Pays de résidence (code ISO, ex. FR) :` | Le code à deux lettres de votre pays : `FR`, `BE`, `CH`, `GB`, `US`… Ce code décide de la loi citée dans les lettres. |
 | `État (2 lettres) :` | Seulement si vous avez répondu `US` : votre État, par exemple `CA` pour la Californie. |
+
+Une réponse invalide (email absent de la liste, code pays inconnu) est redemandée aussitôt : les réponses déjà données sont gardées.
 | `Contacter sans détection les courtiers de la catégorie ... ? [o/N]` | Une question par catégorie, voir ci-dessous. |
 
 **Les catégories.** Libroubli ne vérifie pas encore si un courtier détient vos données. Il vous demande donc votre accord pour écrire à toute une catégorie à l'aveugle :
