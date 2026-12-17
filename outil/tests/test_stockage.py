@@ -80,6 +80,22 @@ def test_statut_invalide(st):
         st.changer_statut("a", "inconnu")
 
 
+def test_changer_statut_par_ref_marque_tout_le_groupe(st):
+    st.enregistrer_envoi(lettre(ids=("a", "b"), ref="REF-1"), J0)
+    st.enregistrer_envoi(lettre(ids=("c",), dest="x@y.fr", ref="REF-2"), J0)
+    assert st.changer_statut_par_ref("REF-1", "refusee") == ["a", "b"]
+    d = par_id(st)
+    assert d["a"]["statut"] == d["b"]["statut"] == "refusee"
+    assert d["c"]["statut"] == "envoyee"
+
+
+def test_changer_statut_par_ref_inconnue(st):
+    st.enregistrer_envoi(lettre(), J0)
+    assert st.changer_statut_par_ref("absente", "refusee") == []
+    with pytest.raises(ValueError):
+        st.changer_statut_par_ref("REF-1", "inconnu")
+
+
 def test_changer_statut_courtier_inconnu(st):
     with pytest.raises(KeyError):
         st.changer_statut("zz", "refusee")

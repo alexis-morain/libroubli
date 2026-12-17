@@ -222,6 +222,12 @@ Quand un courtier répond, enregistrez le résultat :
 libroubli marquer apollo confirmee
 ```
 
+Une lettre peut couvrir plusieurs courtiers : les 50 sites d'arrests.org partagent une adresse. Pour les marquer d'un coup, donnez la référence qui figure dans l'objet de la réponse, `[ref 3f41f29a]` :
+
+```
+libroubli marquer 3f41f29a refusee
+```
+
 | Statut | À utiliser quand |
 |---|---|
 | `confirmee` | Le courtier confirme l'effacement. |

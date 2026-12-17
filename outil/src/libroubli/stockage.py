@@ -111,6 +111,18 @@ class Stockage:
         if n == 0:
             raise KeyError(courtier_id)
 
+    def changer_statut_par_ref(self, ref: str, statut: str) -> list[str]:
+        """Change le statut de tous les courtiers d'une même lettre ; renvoie leurs id."""
+        if statut not in STATUTS:
+            raise ValueError(f"statut inconnu : {statut!r} (attendu : {', '.join(STATUTS)})")
+        with self._cx:
+            ids = [r[0] for r in self._cx.execute(
+                "SELECT courtier_id FROM demandes WHERE ref = ? ORDER BY id", (ref,))]
+            self._cx.execute(
+                "UPDATE demandes SET statut = ?, maj_le = ? WHERE ref = ?",
+                (statut, date.today().isoformat(), ref))
+        return ids
+
     def demandes(self) -> list[dict]:
         lignes = self._cx.execute(
             "SELECT courtier_id, loi_id, statut, envoyee_le, echeance, relancee_le,"

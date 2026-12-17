@@ -215,6 +215,19 @@ def test_marquer_et_statut(registre_test, donnees, capsys, monkeypatch):
     assert e.value.code == 2
 
 
+def test_marquer_par_reference(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    lancer(registre_test, donnees, "envoyer", "--confirmer")
+    ref = demandes(donnees)[0]["ref"]
+    capsys.readouterr()
+    assert lancer(registre_test, donnees, "marquer", ref, "action_requise") == 0
+    assert "fr-exemple" in capsys.readouterr().out
+    assert demandes(donnees)[0]["statut"] == "action_requise"
+    assert lancer(registre_test, donnees, "marquer", f"[ref {ref}]", "confirmee") == 0
+    assert demandes(donnees)[0]["statut"] == "confirmee"
+
+
 def test_relancer(registre_test, donnees, capsys, monkeypatch):
     ecrire_profil(donnees)
     with Stockage(donnees / "libroubli.sqlite") as st:

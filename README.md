@@ -199,7 +199,7 @@ D'autres outils peuvent réutiliser ce registre librement.
 | `libroubli envoyer [--confirmer] [--max N] [--categorie C]` | Simule l'envoi, ou ouvre les brouillons avec `--confirmer`. |
 | `libroubli relancer [--confirmer] [--max N]` | Prépare les relances des demandes en retard. |
 | `libroubli statut` | Liste vos demandes, leur statut et leur échéance. |
-| `libroubli marquer ID STATUT` | Change un statut : `envoyee`, `relancee`, `confirmee`, `refusee`, `action_requise`. |
+| `libroubli marquer ID STATUT` | Change un statut : `envoyee`, `relancee`, `confirmee`, `refusee`, `action_requise`. `ID` est l'id du courtier ou la référence de la lettre, qui marque tous les courtiers qu'elle couvre. |
 | `libroubli migrer --depuis DIR --pays XX [--etat XX]` | Reprend le profil et l'historique du prototype. |
 
 Les options `--registre DIR` et `--donnees DIR` s'appliquent à toutes les commandes.

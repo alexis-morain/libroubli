@@ -54,7 +54,8 @@ def _parser() -> argparse.ArgumentParser:
         if nom == "envoyer":
             s.add_argument("--categorie")
     m = sub.add_parser("marquer", help="change le statut d'une demande")
-    m.add_argument("courtier_id", metavar="ID")
+    m.add_argument("courtier_id", metavar="ID",
+                   help="id du courtier, ou référence de la lettre (ex. 3f41f29a)")
     m.add_argument("statut", choices=STATUTS)
     sub.add_parser("statut", help="liste les demandes")
     mg = sub.add_parser("migrer", help="reprend les fichiers du prototype")
@@ -247,12 +248,19 @@ def _base(donnees: Path) -> Path:
 
 
 def _cmd_marquer(args, donnees: Path) -> int:
+    cle = args.courtier_id.strip()
     with Stockage(_base(donnees)) as st:
         try:
-            st.changer_statut(args.courtier_id, args.statut)
+            st.changer_statut(cle, args.statut)
+            ids = [cle]
         except KeyError:
-            raise ConfigInvalide(f"Aucune demande pour : {args.courtier_id}") from None
-    print(f"{args.courtier_id} : {args.statut}")
+            # Référence de la lettre, telle qu'elle figure dans l'objet : « [ref 3f41f29a] ».
+            ref = cle.removeprefix("[").removesuffix("]").removeprefix("ref").strip()
+            ids = st.changer_statut_par_ref(ref, args.statut)
+            if not ids:
+                raise ConfigInvalide(f"Aucune demande pour : {cle}") from None
+    for i in ids:
+        print(f"{i} : {args.statut}")
     return 0
 
 
