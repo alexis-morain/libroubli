@@ -258,6 +258,19 @@ def test_init_ecrit_profil(registre_test, donnees, monkeypatch):
     assert (donnees / "profil.json").stat().st_mode & 0o777 == 0o600
 
 
+def test_init_redemande_une_reponse_invalide(registre_test, donnees, monkeypatch, capsys):
+    reponses = iter(["Ada", "Lovelace", "", "ada@moi.example",
+                     "12 rue des Lilas 75011 Paris", "ada@moi.example",
+                     "France", "FR", "o"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": next(reponses))
+    assert lancer(registre_test, donnees, "init") == 0
+    d = json.loads((donnees / "profil.json").read_text(encoding="utf-8"))
+    assert d["emails"] == ["ada@moi.example"]
+    assert d["email_contact"] == "ada@moi.example"
+    assert d["pays_residence"] == "FR"
+    assert "12 rue" not in capsys.readouterr().err
+
+
 def test_init_refuse_ecrasement(registre_test, donnees, monkeypatch):
     ecrire_profil(donnees)
     monkeypatch.setattr(builtins, "input", lambda invite="": "")
